@@ -1113,8 +1113,11 @@ window.createLuckyEvent = async function() {
   const company = document.getElementById("f-company").value.trim();
   const eventName = document.getElementById("f-event").value.trim();
   const date = document.getElementById("f-date").value;
-  const slug = document.getElementById("f-slug").value.trim().toLowerCase().replace(/\s+/g, "-");
+  const slug = document.getElementById("f-slug").value.trim().toLowerCase().replace(/\s+/g, "-").replace(/[^a-z0-9-]/g, "").replace(/-+/g, "-").replace(/^-|-$/g, "");
   const mode = document.getElementById("f-mode").value;
+
+  // Update slug field to show cleaned value
+  document.getElementById("f-slug").value = slug;
 
   if (!company || !eventName || !date || !slug) return showToast("⚠ Fill all required fields", "error");
   if (csvData.length === 0) return showToast("⚠ Upload participant CSV", "error");

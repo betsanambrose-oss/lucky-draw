@@ -935,16 +935,14 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
 import { getFirestore, collection, getDocs, doc, updateDoc, onSnapshot, query, where } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 
-// For Firebase JS SDK v7.20.0 and later, measurementId is optional
+// ── FIREBASE CONFIG — paste yours here ──
 const firebaseConfig = {
-  apiKey: "AIzaSyAuEsIoghtmxOZimVc2PwOisfgwf3WbaRs",
-  authDomain: "luckydraw-a1718.firebaseapp.com",
-  databaseURL: "https://luckydraw-a1718-default-rtdb.asia-southeast1.firebasedatabase.app",
-  projectId: "luckydraw-a1718",
-  storageBucket: "luckydraw-a1718.firebasestorage.app",
-  messagingSenderId: "625325932583",
-  appId: "1:625325932583:web:eadefa7f6b9c39352a4e02",
-  measurementId: "G-MBFPP4RCWN"
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_AUTH_DOMAIN",
+  projectId: "YOUR_PROJECT_ID",
+  storageBucket: "YOUR_STORAGE_BUCKET",
+  messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+  appId: "YOUR_APP_ID"
 };
 
 const ADMIN_PASSWORD = "omevents2024";
@@ -969,22 +967,53 @@ db = getFirestore(app);
 // ── LOAD EVENT ON PAGE OPEN ──
 async function loadEventBySlug() {
   if (!slug) {
-    document.getElementById("login-event-name").textContent = "No event specified";
+    document.getElementById("login-event-name").textContent = "No event in URL";
     return;
   }
+
+  const cleanSlug = decodeURIComponent(slug).trim().toLowerCase();
+  document.getElementById("login-event-name").textContent = "Loading: " + cleanSlug;
+
   try {
-    const q = query(collection(db, "events"), where("slug", "==", slug));
+    // Exact match
+    const q = query(collection(db, "events"), where("slug", "==", cleanSlug));
     const snap = await getDocs(q);
-    if (snap.empty) {
-      document.getElementById("login-event-name").textContent = "Event not found";
+    if (!snap.empty) {
+      const d = snap.docs[0];
+      eventId = d.id; eventDoc = d.data();
+      document.getElementById("login-event-name").textContent = eventDoc.eventName;
       return;
     }
-    const d = snap.docs[0];
-    eventId = d.id;
-    eventDoc = d.data();
-    document.getElementById("login-event-name").textContent = eventDoc.eventName;
+
+    // Fallback: scan all events
+    const allSnap = await getDocs(collection(db, "events"));
+    if (allSnap.empty) {
+      document.getElementById("login-event-name").textContent = "No events in database";
+      return;
+    }
+
+    // Try partial slug match
+    let found = null;
+    const slugList = [];
+    allSnap.forEach(d => {
+      const data = d.data();
+      const s = (data.slug || "").toLowerCase();
+      slugList.push(s);
+      if (!found && (s === cleanSlug || s.includes(cleanSlug) || cleanSlug.includes(s))) {
+        found = { id: d.id, data };
+      }
+    });
+
+    if (found) {
+      eventId = found.id; eventDoc = found.data;
+      document.getElementById("login-event-name").textContent = eventDoc.eventName;
+    } else {
+      document.getElementById("login-event-name").textContent =
+        "Not found. DB has: " + slugList.join(" | ");
+    }
   } catch(e) {
-    document.getElementById("login-event-name").textContent = "Error loading event";
+    document.getElementById("login-event-name").textContent = "Error: " + e.message;
+    console.error(e);
   }
 }
 
