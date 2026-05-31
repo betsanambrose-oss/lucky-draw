@@ -969,17 +969,17 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
 import { getFirestore, collection, addDoc, getDocs, doc, updateDoc, deleteDoc, serverTimestamp, query, orderBy } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 
-// ── FIREBASE CONFIG ── Replace with your config
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
 const firebaseConfig = {
-    apiKey: "AIzaSyAuEsIoghtmxOZimVc2PwOisfgwf3WbaRs",
-    authDomain: "luckydraw-a1718.firebaseapp.com",
-    databaseURL: "https://luckydraw-a1718-default-rtdb.asia-southeast1.firebasedatabase.app",
-    projectId: "luckydraw-a1718",
-    storageBucket: "luckydraw-a1718.firebasestorage.app",
-    messagingSenderId: "625325932583",
-    appId: "1:625325932583:web:eadefa7f6b9c39352a4e02",
-    measurementId: "G-MBFPP4RCWN"
-  };
+  apiKey: "AIzaSyAuEsIoghtmxOZimVc2PwOisfgwf3WbaRs",
+  authDomain: "luckydraw-a1718.firebaseapp.com",
+  databaseURL: "https://luckydraw-a1718-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "luckydraw-a1718",
+  storageBucket: "luckydraw-a1718.firebasestorage.app",
+  messagingSenderId: "625325932583",
+  appId: "1:625325932583:web:eadefa7f6b9c39352a4e02",
+  measurementId: "G-MBFPP4RCWN"
+};
 
 const SUPER_ADMIN_PASSWORD = "superadmin2024";
 const BASE_URL = window.location.origin + "/lucky-draw";

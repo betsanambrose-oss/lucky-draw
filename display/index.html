@@ -206,14 +206,16 @@ import { initializeApp }   from "https://www.gstatic.com/firebasejs/11.0.1/fireb
 import { getFirestore, collection, getDocs, doc, updateDoc, onSnapshot, query, where }
        from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 
-// ── FIREBASE CONFIG — paste yours here ──
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
 const firebaseConfig = {
-  apiKey:            "YOUR_API_KEY",
-  authDomain:        "YOUR_AUTH_DOMAIN",
-  projectId:         "YOUR_PROJECT_ID",
-  storageBucket:     "YOUR_STORAGE_BUCKET",
-  messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
-  appId:             "YOUR_APP_ID"
+  apiKey: "AIzaSyAuEsIoghtmxOZimVc2PwOisfgwf3WbaRs",
+  authDomain: "luckydraw-a1718.firebaseapp.com",
+  databaseURL: "https://luckydraw-a1718-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "luckydraw-a1718",
+  storageBucket: "luckydraw-a1718.firebasestorage.app",
+  messagingSenderId: "625325932583",
+  appId: "1:625325932583:web:eadefa7f6b9c39352a4e02",
+  measurementId: "G-MBFPP4RCWN"
 };
 
 let app, db, eventDoc = null, eventId = null;
