@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lucky Draw — Display</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Anton&family=DM+Sans:wght@400;600;700&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="display.css">
+</head>
+<body>
+
+<div class="bg-wrap"></div>
+<div class="stars" id="stars"></div>
+<canvas id="confetti-canvas"></canvas>
+<div class="offline-badge" id="offline-badge">⚠ CONNECTION LOST — FROZEN</div>
+<div id="closed-screen">
+  <div class="closed-icon">🎰</div>
+  <div class="closed-title">EVENT CLOSED</div>
+  <div class="closed-sub">Thank you for participating</div>
+</div>
+
+<div class="main">
+
+  <!-- Top bar: logo + date -->
+  <div class="top-bar">
+    <div class="top-logo-wrap">
+      <div class="top-logo-img" id="top-logo">🏢</div>
+      <div>
+        <div class="top-company-name" id="top-company">—</div>
+        <div class="top-company-sub">Lucky Draw</div>
+      </div>
+    </div>
+    <div class="top-right">
+      <div class="top-date" id="top-date">—</div>
+    </div>
+  </div>
+
+  <!-- Bulbs -->
+  <div class="bulbs-top" id="bulbs-top"></div>
+
+  <!-- ── MARQUEE ── -->
+  <div class="marquee-wrap">
+    <div class="marquee-track">
+      <span id="mq-event">LUCKY DRAW</span>
+      <span class="sep">·</span>
+      <span id="mq-company">—</span>
+      <span class="sep">·</span>
+      <span>GOOD LUCK TO ALL PARTICIPANTS</span>
+      <span class="sep">·</span>
+      <span id="mq-event2">LUCKY DRAW</span>
+      <span class="sep">·</span>
+      <span id="mq-company2">—</span>
+      <span class="sep">·</span>
+      <span>GOOD LUCK TO ALL PARTICIPANTS</span>
+      <span class="sep">·</span>
+    </div>
+  </div>
+
+  <!-- ── 3-COLUMN BODY ── -->
+  <div class="cabinet-body">
+
+    <!-- LEFT PANEL -->
+    <div class="side-panel">
+      <div class="side-jackpot-label">• JACKPOT •</div>
+      <div class="side-divider"></div>
+      <div class="side-event-name" id="side-event-left">LUCKY DRAW</div>
+      <div class="side-divider"></div>
+      <div class="side-status-text" id="side-status-left">Waiting to Begin</div>
+      <div class="side-divider"></div>
+      <div class="side-round-badge">
+        <span class="rb-label">Round</span>
+        <span class="rb-value" id="side-round-left">—</span>
+      </div>
+    </div>
+
+    <!-- CENTER MACHINE -->
+    <div class="machine-center">
+      <div class="machine-chrome">
+        <div class="machine-inner">
+
+          <!-- Name strip -->
+          <div class="machine-title-strip">
+            <span id="machine-strip">✦ &nbsp; LUCKY DRAW &nbsp; ✦</span>
+          </div>
+
+          <!-- 4×3 Reel Window -->
+          <div class="reel-window">
+            <div class="reels-row">
+              <div class="reel-wrap">
+                <div class="reel" id="reel-0"><div class="reel-inner" id="inner-0"></div></div>
+                <div class="reel-highlight"></div>
+              </div>
+              <div class="reel-wrap">
+                <div class="reel" id="reel-1"><div class="reel-inner" id="inner-1"></div></div>
+                <div class="reel-highlight"></div>
+              </div>
+              <div class="reel-wrap">
+                <div class="reel" id="reel-2"><div class="reel-inner" id="inner-2"></div></div>
+                <div class="reel-highlight"></div>
+              </div>
+              <div class="reel-wrap">
+                <div class="reel" id="reel-3"><div class="reel-inner" id="inner-3"></div></div>
+                <div class="reel-highlight"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Status + diamonds -->
+          <div class="status-bar">
+            <div class="status-text" id="status-text">INSERT COIN</div>
+          </div>
+          <div class="diamonds">
+            <div class="diamond" id="dm0"></div>
+            <div class="diamond" id="dm1"></div>
+            <div class="diamond" id="dm2"></div>
+            <div class="diamond" id="dm3"></div>
+          </div>
+
+          <!-- Win meter: Participant · Remaining · Winners · Current Round -->
+          <div class="win-meter-strip">
+            <div class="win-meter-item">
+              <span class="win-meter-label">Participant</span>
+              <span class="win-meter-value gold" id="wm-total">0</span>
+            </div>
+            <div class="win-meter-sep"></div>
+            <div class="win-meter-item">
+              <span class="win-meter-label">Remaining</span>
+              <span class="win-meter-value" id="wm-remaining">0</span>
+            </div>
+            <div class="win-meter-sep"></div>
+            <div class="win-meter-item">
+              <span class="win-meter-label">Winners</span>
+              <span class="win-meter-value gold" id="wm-winners">0</span>
+            </div>
+            <div class="win-meter-sep"></div>
+            <div class="win-meter-item">
+              <span class="win-meter-label">Current Round</span>
+              <span class="win-meter-value" id="wm-round">—</span>
+            </div>
+          </div>
+
+          <!-- Casino button bar -->
+          <div class="button-bar">
+            <div class="btn-casino">
+              <span class="btn-casino-label">LINES</span>
+              <span class="btn-casino-value">04</span>
+            </div>
+            <div class="btn-casino">
+              <span class="btn-casino-label">SET</span>
+              <span class="btn-casino-value">MAX</span>
+            </div>
+            <div class="btn-spin-main">
+              <span class="btn-spin-label" id="btn-spin-label">READY TO SPIN</span>
+              <span class="btn-spin-sub">ADMIN TRIGGERS</span>
+            </div>
+            <div class="btn-casino">
+              <span class="btn-casino-label">AUTOPLAY</span>
+              <span class="btn-casino-value">OFF</span>
+            </div>
+            <div class="btn-casino">
+              <span class="btn-casino-label">PAYTABLE</span>
+              <span class="btn-casino-value">VIEW</span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT PANEL -->
+    <div class="side-panel">
+      <div class="side-jackpot-label">• JACKPOT •</div>
+      <div class="side-divider"></div>
+      <div class="side-event-name" id="side-event-right">LUCKY DRAW</div>
+      <div class="side-divider"></div>
+      <div class="side-status-text" id="side-status-right">Waiting to Begin</div>
+      <div class="side-divider"></div>
+      <div class="side-round-badge">
+        <span class="rb-label">Round</span>
+        <span class="rb-value" id="side-round-right">—</span>
+      </div>
+    </div>
+
+  </div><!-- /cabinet-body -->
+</div><!-- /main -->
+
+<!-- Winner overlay -->
+<div id="winner-overlay">
+  <div class="winner-card">
+    <div class="winner-label">✦ &nbsp; W I N N E R &nbsp; ✦</div>
+    <div class="winner-round-name" id="w-round-name">—</div>
+    <div class="winner-lot" id="w-lot">0000</div>
+    <div class="winner-divider"></div>
+    <div class="winner-name" id="w-name">—</div>
+    <div class="winner-details" id="w-details">—</div>
+  </div>
+</div>
+
+<!-- Audio -->
+<audio id="snd-spin"    loop preload="none"><source src="https://assets.mixkit.co/active_storage/sfx/2003/2003-preview.mp3" type="audio/mpeg"></audio>
+<audio id="snd-stop"         preload="none"><source src="https://assets.mixkit.co/active_storage/sfx/270/270-preview.mp3"  type="audio/mpeg"></audio>
+<audio id="snd-fanfare"      preload="none"><source src="https://assets.mixkit.co/active_storage/sfx/2013/2013-preview.mp3" type="audio/mpeg"></audio>
+
+<script type="module">
+import { initializeApp }   from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+import { getFirestore, collection, getDocs, doc, updateDoc, onSnapshot, query, where }
+       from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+
+// ── FIREBASE CONFIG — paste yours here ──
+const firebaseConfig = {
+  apiKey:            "YOUR_API_KEY",
+  authDomain:        "YOUR_AUTH_DOMAIN",
+  projectId:         "YOUR_PROJECT_ID",
+  storageBucket:     "YOUR_STORAGE_BUCKET",
+  messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+  appId:             "YOUR_APP_ID"
+};
+
+let app, db, eventDoc = null, eventId = null;
+let lastSpinTrigger = null, isSpinning = false;
+let reelH = 0, digitH = 0;
+let animFrames       = [null,null,null,null];
+let currentPositions = [0,0,0,0];
+let lastRoundIdx     = -1;
+
+const slug = new URLSearchParams(window.location.search).get("event");
+app = initializeApp(firebaseConfig);
+db  = getFirestore(app);
+
+// ── STARS ──
+(function(){
+  const c = document.getElementById("stars");
+  for(let i=0;i<55;i++){
+    const s=document.createElement("div"); s.className="star";
+    const sz=Math.random()*2+0.4;
+    s.style.cssText=`width:${sz}px;height:${sz}px;top:${Math.random()*100}%;left:${Math.random()*100}%;--d:${Math.random()*3+2}s;--delay:-${Math.random()*3}s;`;
+    c.appendChild(s);
+  }
+})();
+
+// ── BULBS ──
+(function(){
+  const b=document.getElementById("bulbs-top");
+  const n=Math.floor(window.innerWidth/28);
+  for(let i=0;i<n;i++){ const d=document.createElement("div"); d.className="bulb"; b.appendChild(d); }
+})();
+
+// ── REEL SETUP ──
+function setupReels(){
+  const el=document.getElementById("reel-0");
+  reelH = el.offsetHeight;
+  digitH= reelH/3;
+  if(digitH<8) return;
+  for(let r=0;r<4;r++){
+    const inner=document.getElementById(`inner-${r}`);
+    inner.innerHTML="";
+    for(let rep=0;rep<4;rep++){
+      for(let d=0;d<=9;d++){
+        const div=document.createElement("div");
+        div.className="reel-digit";
+        div.textContent=d;
+        div.style.height  =`${digitH}px`;
+        div.style.fontSize=`${digitH*0.78}px`;
+        inner.appendChild(div);
+      }
+    }
+    const startPos=-(digitH*10);
+    inner.style.transform=`translateY(${startPos}px)`;
+    currentPositions[r]=startPos;
+  }
+}
+
+// ── LOAD EVENT ──
+async function loadEvent(){
+  if(!slug) return;
+  try{
+    const q=query(collection(db,"events"),where("slug","==",slug));
+    const snap=await getDocs(q);
+    if(snap.empty) return;
+    const d=snap.docs[0];
+    eventId=d.id; eventDoc=d.data();
+    applyBranding(eventDoc);
+    subscribeToEvent();
+  }catch(e){ console.error(e); }
+}
+
+function applyBranding(ev){
+  document.title=`${ev.eventName} — Lucky Draw`;
+  const en=ev.eventName.toUpperCase();
+  const co=ev.company.toUpperCase();
+  // Marquee
+  document.getElementById("mq-event").textContent   = en;
+  document.getElementById("mq-event2").textContent  = en;
+  document.getElementById("mq-company").textContent = co;
+  document.getElementById("mq-company2").textContent= co;
+  // Side panels
+  document.getElementById("side-event-left").textContent  = en;
+  document.getElementById("side-event-right").textContent = en;
+  // Machine strip
+  document.getElementById("machine-strip").textContent = `✦  ${en}  ✦`;
+  // Top bar
+  document.getElementById("top-company").textContent = ev.company;
+  document.getElementById("top-date").textContent    = ev.date || "";
+  if(ev.logo) document.getElementById("top-logo").innerHTML=`<img src="${ev.logo}" alt="logo">`;
+  // Win meter
+  document.getElementById("wm-total").textContent = (ev.participants||[]).length;
+}
+
+// ── SUBSCRIBE ──
+function subscribeToEvent(){
+  onSnapshot(doc(db,"events",eventId),(snap)=>{
+    if(!snap.exists()) return;
+    const data=snap.data(); eventDoc=data;
+
+    if(data.status==="closed"){
+      document.getElementById("closed-screen").classList.add("show"); return;
+    }
+
+    const participants=data.participants||[];
+    const wonLots=new Set();
+    (data.rounds||[]).forEach(r=>(r.wonLots||[]).forEach(l=>wonLots.add(l)));
+    const rem=participants.filter(p=>!wonLots.has(p.lotNo)).length;
+
+    document.getElementById("wm-total").textContent    = participants.length;
+    document.getElementById("wm-remaining").textContent= rem;
+    document.getElementById("wm-winners").textContent  = wonLots.size;
+
+    const rounds=data.rounds||[];
+    const curIdx=data.currentRound||0;
+    const round=rounds[curIdx];
+
+    if(round){
+      const label=`${curIdx+1}/${rounds.length}`;
+      document.getElementById("wm-round").textContent        = round.name.toUpperCase();
+      document.getElementById("side-round-left").textContent = label;
+      document.getElementById("side-round-right").textContent= label;
+      document.getElementById("side-status-left").textContent = round.name;
+      document.getElementById("side-status-right").textContent= round.name;
+      document.getElementById("btn-spin-label").textContent  =
+        data.spinStatus==="spinning" ? "SPINNING..." : "READY TO SPIN";
+    } else {
+      document.getElementById("side-status-left").textContent = "All Rounds Done";
+      document.getElementById("side-status-right").textContent= "All Rounds Done";
+    }
+
+    // Reset on round change
+    if(lastRoundIdx!==-1 && curIdx!==lastRoundIdx){
+      document.getElementById("winner-overlay").classList.remove("show");
+      stopConfetti();
+      document.getElementById("status-text").textContent="INSERT COIN";
+      document.getElementById("status-text").classList.remove("active");
+      for(let i=0;i<4;i++) document.getElementById(`reel-${i}`).classList.remove("landed","spinning");
+    }
+    lastRoundIdx=curIdx;
+
+    // New spin?
+    if(data.spinTrigger && data.spinTrigger!==lastSpinTrigger && data.spinStatus==="spinning"){
+      lastSpinTrigger=data.spinTrigger;
+      startSpin(data.currentWinningLot||"0000",data);
+    }
+  });
+}
+
+// ── SPIN ──
+async function startSpin(winningLot,data){
+  if(isSpinning) return;
+  isSpinning=true;
+  const digits=winningLot.padStart(4,"0").split("").map(Number);
+  const statusEl=document.getElementById("status-text");
+  statusEl.textContent="S P I N N I N G . . .";
+  statusEl.classList.add("active");
+  document.getElementById("btn-spin-label").textContent="SPINNING...";
+  for(let i=0;i<4;i++){
+    document.getElementById(`dm${i}`).classList.add("active");
+    document.getElementById(`reel-${i}`).classList.add("spinning");
+    document.getElementById(`reel-${i}`).classList.remove("landed");
+  }
+  playSpin();
+  const BASE=3500, DELAY=1500;
+  for(let r=0;r<4;r++){
+    startReelSpin(r);
+    setTimeout(()=>{ stopReel(r,digits[r]); }, BASE+r*DELAY);
+  }
+  await sleep(BASE+3*DELAY+700);
+  stopSpinSound();
+  statusEl.textContent="W I N N E R !";
+  await sleep(2000);
+  showWinner(winningLot,data);
+}
+
+function startReelSpin(r){
+  const inner=document.getElementById(`inner-${r}`);
+  let pos=currentPositions[r];
+  function frame(){
+    pos-=digitH*0.45;
+    if(Math.abs(pos)>digitH*30) pos+=digitH*10;
+    inner.style.transform=`translateY(${pos}px)`;
+    currentPositions[r]=pos;
+    animFrames[r]=requestAnimationFrame(frame);
+  }
+  animFrames[r]=requestAnimationFrame(frame);
+}
+
+function stopReel(r,targetDigit){
+  if(animFrames[r]) cancelAnimationFrame(animFrames[r]);
+  const inner =document.getElementById(`inner-${r}`);
+  const reelEl=document.getElementById(`reel-${r}`);
+  const set1Start=digitH*10;
+  const targetPos=reelH/2-(set1Start+targetDigit*digitH+digitH/2);
+  inner.style.transition="transform 0.5s cubic-bezier(0.17,0.67,0.35,1)";
+  inner.style.transform=`translateY(${targetPos}px)`;
+  currentPositions[r]=targetPos;
+  setTimeout(()=>{
+    inner.style.transition="none";
+    reelEl.classList.remove("spinning"); reelEl.classList.add("landed");
+    document.getElementById(`dm${r}`).classList.remove("active");
+    const all=inner.querySelectorAll(".reel-digit");
+    all.forEach(d=>d.classList.remove("winner-digit"));
+    const idx=10+targetDigit;
+    if(all[idx]) all[idx].classList.add("winner-digit");
+    playStop();
+  },550);
+}
+
+function showWinner(lotNo,data){
+  const p=(data.participants||[]).find(x=>x.lotNo===lotNo)||{};
+  const round=(data.rounds||[])[data.currentRound||0]||{};
+  document.getElementById("w-round-name").textContent = round.name||"WINNER";
+  document.getElementById("w-lot").textContent        = lotNo;
+  document.getElementById("w-name").textContent       = p.name||"—";
+  const det=[p.designation,p.department].filter(Boolean).join("  ·  ");
+  document.getElementById("w-details").textContent    = det||"";
+  document.getElementById("winner-overlay").classList.add("show");
+  playFanfare(); startConfetti();
+  recordWinner(lotNo,data.currentRound||0,data);
+}
+
+async function recordWinner(lotNo,roundIdx,data){
+  try{
+    const rounds=[...(data.rounds||[])];
+    const round={...rounds[roundIdx]};
+    round.wonLots=[...(round.wonLots||[]),lotNo];
+    rounds[roundIdx]=round;
+    await updateDoc(doc(db,"events",eventId),{
+      rounds,
+      spinStatus:round.wonLots.length>=round.winners?"round_complete":"idle"
+    });
+  }catch(e){ console.error(e); }
+  isSpinning=false;
+}
+
+// ── CONFETTI ──
+let confAnimFrame=null;
+function startConfetti(){
+  const canvas=document.getElementById("confetti-canvas");
+  canvas.style.display="block";
+  canvas.width=window.innerWidth; canvas.height=window.innerHeight;
+  const ctx=canvas.getContext("2d");
+  const colors=["#ffd84d","#ffd700","#ff4757","#2ed573","#5352ed","#fff","#ff6b81","#ff9f43"];
+  const pts=Array.from({length:260},()=>({
+    x:Math.random()*canvas.width, y:-Math.random()*canvas.height*0.5,
+    w:Math.random()*14+4, h:Math.random()*7+3,
+    color:colors[Math.floor(Math.random()*colors.length)],
+    vx:(Math.random()-0.5)*5, vy:Math.random()*4+2,
+    rot:Math.random()*360, rotV:(Math.random()-0.5)*8, opacity:1
+  }));
+  function draw(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    let alive=false;
+    pts.forEach(p=>{
+      p.x+=p.vx; p.y+=p.vy; p.rot+=p.rotV; p.vy+=0.07;
+      if(p.y>canvas.height*0.85) p.opacity-=0.018;
+      if(p.opacity>0){
+        alive=true;
+        ctx.save(); ctx.globalAlpha=Math.max(0,p.opacity);
+        ctx.translate(p.x,p.y); ctx.rotate(p.rot*Math.PI/180);
+        ctx.fillStyle=p.color; ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);
+        ctx.restore();
+      }
+    });
+    if(alive) confAnimFrame=requestAnimationFrame(draw);
+    else canvas.style.display="none";
+  }
+  if(confAnimFrame) cancelAnimationFrame(confAnimFrame);
+  confAnimFrame=requestAnimationFrame(draw);
+}
+function stopConfetti(){
+  if(confAnimFrame) cancelAnimationFrame(confAnimFrame);
+  document.getElementById("confetti-canvas").style.display="none";
+}
+
+// ── AUDIO ──
+function playSpin()    { try{const a=document.getElementById("snd-spin");    a.volume=0.35;a.currentTime=0;a.play().catch(()=>{});}catch(e){} }
+function stopSpinSound(){ try{const a=document.getElementById("snd-spin");    a.pause();a.currentTime=0;}catch(e){} }
+function playStop()    { try{const a=document.getElementById("snd-stop");    a.volume=0.5; a.currentTime=0;a.play().catch(()=>{});}catch(e){} }
+function playFanfare() { try{const a=document.getElementById("snd-fanfare"); a.volume=0.7; a.currentTime=0;a.play().catch(()=>{});}catch(e){} }
+function sleep(ms)     { return new Promise(r=>setTimeout(r,ms)); }
+
+window.addEventListener("offline",()=>{ document.getElementById("offline-badge").style.display="block"; });
+window.addEventListener("online", ()=>{ document.getElementById("offline-badge").style.display="none"; });
+window.addEventListener("load",   ()=>{ setupReels(); loadEvent(); });
+window.addEventListener("resize", ()=>{ setupReels(); });
+</script>
+</body>
+</html>

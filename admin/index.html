@@ -1,0 +1,1337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lucky Draw — Admin Panel</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --surface2: #1a1a26;
+    --border: #2a2a3a;
+    --gold: #f5c842;
+    --gold2: #e8a820;
+    --red: #ff4757;
+    --green: #2ed573;
+    --blue: #5352ed;
+    --orange: #ffa502;
+    --text: #e8e8f0;
+    --muted: #6b6b80;
+    --font-display: 'Bebas Neue', cursive;
+    --font-body: 'DM Sans', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    min-height: 100vh;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(245,200,66,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(245,200,66,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── LOGIN ── */
+  #login-screen {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    background: var(--bg);
+  }
+
+  .login-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 48px;
+    width: 380px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .login-box::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--gold), var(--gold2));
+  }
+
+  .login-logo { font-family: var(--font-display); font-size: 38px; letter-spacing: 4px; color: var(--gold); margin-bottom: 4px; }
+  .login-sub { font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+  .login-event-name { font-size: 16px; color: var(--text); margin-bottom: 28px; min-height: 24px; }
+
+  .login-box input {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 14px;
+    letter-spacing: 4px;
+    text-align: center;
+    outline: none;
+    margin-bottom: 16px;
+    transition: border-color 0.2s;
+  }
+
+  .login-box input:focus { border-color: var(--gold); }
+
+  .btn-primary {
+    width: 100%;
+    background: var(--gold);
+    color: #000;
+    border: none;
+    border-radius: 8px;
+    padding: 14px;
+    font-family: var(--font-body);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .btn-primary:hover { background: var(--gold2); }
+  .login-error { color: var(--red); font-size: 13px; margin-top: 12px; display: none; }
+
+  /* ── LOADING ── */
+  #loading-screen {
+    position: fixed;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 99;
+    background: var(--bg);
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .spinner {
+    width: 40px; height: 40px;
+    border: 3px solid var(--border);
+    border-top-color: var(--gold);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── MAIN APP ── */
+  #app { display: none; position: relative; z-index: 1; }
+
+  /* Header */
+  .header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 32px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+
+  .header-left { display: flex; align-items: center; gap: 16px; }
+  .header-logo { font-family: var(--font-display); font-size: 26px; letter-spacing: 3px; color: var(--gold); }
+
+  .event-info { border-left: 1px solid var(--border); padding-left: 16px; }
+  .event-info-name { font-size: 15px; font-weight: 600; line-height: 1.2; }
+  .event-info-company { font-size: 12px; color: var(--muted); }
+
+  .header-right { display: flex; align-items: center; gap: 12px; }
+
+  .sync-badge {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 6px 14px;
+    font-size: 12px;
+    color: var(--muted);
+    font-family: var(--font-mono);
+  }
+
+  .sync-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--green);
+    animation: pulse 2s ease infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  .btn-logout {
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 16px;
+    color: var(--muted);
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: var(--font-body);
+  }
+
+  .btn-logout:hover { border-color: var(--red); color: var(--red); }
+
+  /* Content */
+  .content {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 32px;
+    display: grid;
+    grid-template-columns: 1fr 360px;
+    gap: 24px;
+  }
+
+  /* ── LEFT COLUMN ── */
+  .left-col { display: flex; flex-direction: column; gap: 24px; }
+
+  /* Current round card */
+  .current-round-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+
+  .current-round-header {
+    padding: 20px 28px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .current-round-title {
+    font-family: var(--font-display);
+    font-size: 13px;
+    letter-spacing: 3px;
+    color: var(--muted);
+  }
+
+  .round-status-badge {
+    padding: 4px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-family: var(--font-mono);
+    font-weight: 600;
+  }
+
+  .badge-pending { background: rgba(107,107,128,0.15); color: var(--muted); border: 1px solid var(--border); }
+  .badge-spinning { background: rgba(245,200,66,0.15); color: var(--gold); border: 1px solid rgba(245,200,66,0.3); }
+  .badge-done { background: rgba(46,213,115,0.15); color: var(--green); border: 1px solid rgba(46,213,115,0.3); }
+
+  .current-round-body { padding: 28px; }
+
+  .round-name-big {
+    font-family: var(--font-display);
+    font-size: 48px;
+    letter-spacing: 2px;
+    color: var(--gold);
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+
+  .round-meta {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 28px;
+    font-family: var(--font-mono);
+  }
+
+  /* Predetermined input */
+  .predetermined-section {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 24px;
+    display: none;
+  }
+
+  .predetermined-section.show { display: block; }
+
+  .predetermined-label {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+
+  .predetermined-inputs {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .digit-input {
+    width: 56px;
+    height: 64px;
+    background: var(--bg);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    text-align: center;
+    font-family: var(--font-display);
+    font-size: 36px;
+    color: var(--gold);
+    outline: none;
+    transition: border-color 0.2s;
+    -moz-appearance: textfield;
+  }
+
+  .digit-input:focus { border-color: var(--gold); }
+  .digit-input::-webkit-inner-spin-button,
+  .digit-input::-webkit-outer-spin-button { -webkit-appearance: none; }
+
+  .digit-sep {
+    font-family: var(--font-display);
+    font-size: 28px;
+    color: var(--border);
+  }
+
+  /* Spin button */
+  .spin-btn {
+    width: 100%;
+    background: linear-gradient(135deg, var(--gold), var(--gold2));
+    border: none;
+    border-radius: 12px;
+    padding: 18px;
+    font-family: var(--font-display);
+    font-size: 24px;
+    letter-spacing: 3px;
+    color: #000;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .spin-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.2), transparent);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .spin-btn:hover::before { opacity: 1; }
+  .spin-btn:active { transform: scale(0.98); }
+  .spin-btn:disabled { background: var(--surface2); color: var(--muted); cursor: not-allowed; }
+  .spin-btn:disabled::before { display: none; }
+
+  /* Winners of this round */
+  .round-winners {
+    margin-top: 20px;
+    display: none;
+  }
+
+  .round-winners.show { display: block; }
+
+  .round-winners-label {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+
+  .winner-chip {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: rgba(46,213,115,0.08);
+    border: 1px solid rgba(46,213,115,0.2);
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin-bottom: 8px;
+  }
+
+  .winner-chip-lot {
+    font-family: var(--font-display);
+    font-size: 22px;
+    color: var(--gold);
+    min-width: 60px;
+  }
+
+  .winner-chip-info strong { display: block; font-size: 15px; }
+  .winner-chip-info span { font-size: 12px; color: var(--muted); }
+
+  /* All rounds list */
+  .rounds-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+
+  .rounds-card-header {
+    padding: 20px 28px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .rounds-card-title {
+    font-family: var(--font-display);
+    font-size: 20px;
+    letter-spacing: 1px;
+  }
+
+  .round-item {
+    padding: 16px 28px;
+    border-bottom: 1px solid rgba(42,42,58,0.5);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: background 0.2s;
+  }
+
+  .round-item:last-child { border-bottom: none; }
+  .round-item.active-round { background: rgba(245,200,66,0.05); }
+
+  .round-item-left { display: flex; align-items: center; gap: 14px; }
+
+  .round-number {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+
+  .round-num-pending { background: var(--surface2); color: var(--muted); border: 1px solid var(--border); }
+  .round-num-active { background: rgba(245,200,66,0.2); color: var(--gold); border: 1px solid rgba(245,200,66,0.4); }
+  .round-num-done { background: rgba(46,213,115,0.2); color: var(--green); border: 1px solid rgba(46,213,115,0.3); }
+
+  .round-item-name { font-size: 14px; font-weight: 500; }
+  .round-item-meta { font-size: 12px; color: var(--muted); margin-top: 2px; font-family: var(--font-mono); }
+
+  .round-item-right { text-align: right; }
+  .round-item-won { font-family: var(--font-mono); font-size: 13px; color: var(--green); }
+  .round-item-pending-txt { font-size: 12px; color: var(--muted); }
+
+  /* ── RIGHT COLUMN ── */
+  .right-col { display: flex; flex-direction: column; gap: 24px; }
+
+  /* Event info card */
+  .event-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .event-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--gold), var(--gold2));
+  }
+
+  .event-card-logo {
+    width: 56px; height: 56px;
+    border-radius: 10px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    margin-bottom: 16px;
+    overflow: hidden;
+  }
+
+  .event-card-logo img { width: 100%; height: 100%; object-fit: contain; }
+
+  .event-card-event {
+    font-family: var(--font-display);
+    font-size: 28px;
+    letter-spacing: 1px;
+    line-height: 1.1;
+    margin-bottom: 4px;
+  }
+
+  .event-card-company { font-size: 13px; color: var(--muted); margin-bottom: 16px; }
+
+  .event-meta-row {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .event-meta-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(42,42,58,0.5);
+    font-size: 13px;
+  }
+
+  .event-meta-item:last-child { border-bottom: none; }
+  .event-meta-key { color: var(--muted); }
+  .event-meta-val { font-family: var(--font-mono); font-size: 12px; color: var(--text); }
+
+  /* Display link card */
+  .link-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px 24px;
+  }
+
+  .link-card-title {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+
+  .link-url {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--gold);
+    word-break: break-all;
+    margin-bottom: 10px;
+    cursor: pointer;
+  }
+
+  .link-url:hover { border-color: var(--gold); }
+
+  .btn-open-display {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px;
+    color: var(--text);
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: var(--font-body);
+  }
+
+  .btn-open-display:hover { border-color: var(--gold); color: var(--gold); }
+
+  /* Participants card */
+  .participants-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+
+  .participants-header {
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .participants-title {
+    font-family: var(--font-display);
+    font-size: 18px;
+    letter-spacing: 1px;
+  }
+
+  .participants-count {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .participants-search {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .participants-search input {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 12px;
+    color: var(--text);
+    font-size: 13px;
+    outline: none;
+    font-family: var(--font-body);
+    transition: border-color 0.2s;
+  }
+
+  .participants-search input:focus { border-color: var(--gold); }
+
+  .participants-list {
+    max-height: 280px;
+    overflow-y: auto;
+  }
+
+  .participants-list::-webkit-scrollbar { width: 4px; }
+  .participants-list::-webkit-scrollbar-track { background: transparent; }
+  .participants-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  .participant-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 16px;
+    border-bottom: 1px solid rgba(42,42,58,0.4);
+    font-size: 13px;
+    transition: background 0.15s;
+  }
+
+  .participant-row:last-child { border-bottom: none; }
+  .participant-row:hover { background: rgba(255,255,255,0.02); }
+  .participant-row.won { opacity: 0.4; text-decoration: line-through; }
+
+  .p-lot {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--gold);
+    min-width: 44px;
+  }
+
+  .p-name { flex: 1; font-weight: 500; }
+  .p-dept { font-size: 11px; color: var(--muted); }
+
+  /* Close event */
+  .close-event-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px 24px;
+  }
+
+  .btn-close-event {
+    width: 100%;
+    background: transparent;
+    border: 1px solid rgba(255,71,87,0.3);
+    border-radius: 8px;
+    padding: 12px;
+    color: var(--red);
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: var(--font-body);
+  }
+
+  .btn-close-event:hover { background: rgba(255,71,87,0.1); border-color: var(--red); }
+
+  /* Mode indicator */
+  .mode-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-family: var(--font-mono);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .mode-random { background: rgba(83,82,237,0.15); color: #8b8af5; border: 1px solid rgba(83,82,237,0.3); }
+  .mode-predetermined { background: rgba(255,165,2,0.15); color: var(--orange); border: 1px solid rgba(255,165,2,0.3); }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 32px;
+    right: 32px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 20px;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    z-index: 999;
+    transform: translateY(80px);
+    opacity: 0;
+    transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    pointer-events: none;
+    max-width: 320px;
+  }
+
+  .toast.show { transform: translateY(0); opacity: 1; }
+  .toast.success { border-color: var(--green); }
+  .toast.error { border-color: var(--red); }
+
+  /* Confirm dialog */
+  .confirm-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 200;
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .confirm-overlay.show { display: flex; }
+
+  .confirm-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 32px;
+    width: 400px;
+    max-width: 90vw;
+    text-align: center;
+  }
+
+  .confirm-icon { font-size: 40px; margin-bottom: 16px; }
+  .confirm-title { font-family: var(--font-display); font-size: 26px; letter-spacing: 1px; margin-bottom: 10px; }
+  .confirm-text { font-size: 14px; color: var(--muted); line-height: 1.6; margin-bottom: 24px; }
+  .confirm-actions { display: flex; gap: 12px; }
+
+  .btn-confirm-yes {
+    flex: 1;
+    background: var(--gold);
+    border: none;
+    border-radius: 8px;
+    padding: 12px;
+    color: #000;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: var(--font-body);
+    transition: background 0.2s;
+  }
+
+  .btn-confirm-yes:hover { background: var(--gold2); }
+
+  .btn-confirm-no {
+    flex: 1;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+    color: var(--muted);
+    font-size: 14px;
+    cursor: pointer;
+    font-family: var(--font-body);
+    transition: all 0.2s;
+  }
+
+  .btn-confirm-no:hover { border-color: var(--text); color: var(--text); }
+
+  @media (max-width: 900px) {
+    .content { grid-template-columns: 1fr; }
+    .right-col { order: -1; }
+  }
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-logo">🎰 ADMIN</div>
+    <div class="login-sub">Event Control Panel</div>
+    <div class="login-event-name" id="login-event-name">Loading event...</div>
+    <input type="password" id="login-input" placeholder="Enter Password" onkeydown="if(event.key==='Enter')doLogin()">
+    <button class="btn-primary" onclick="doLogin()">ACCESS PANEL</button>
+    <div class="login-error" id="login-error">⚠ Incorrect password</div>
+  </div>
+</div>
+
+<!-- LOADING -->
+<div id="loading-screen">
+  <div class="spinner"></div>
+  <div style="color:var(--muted);font-size:13px;font-family:var(--font-mono)">Loading event data...</div>
+</div>
+
+<!-- APP -->
+<div id="app">
+
+  <header class="header">
+    <div class="header-left">
+      <div class="header-logo">🎰</div>
+      <div class="event-info">
+        <div class="event-info-name" id="header-event-name">—</div>
+        <div class="event-info-company" id="header-company">—</div>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="sync-badge"><div class="sync-dot"></div><span id="sync-status">Live</span></div>
+      <button class="btn-logout" onclick="doLogout()">Logout</button>
+    </div>
+  </header>
+
+  <div class="content">
+
+    <!-- LEFT -->
+    <div class="left-col">
+
+      <!-- Current Round Control -->
+      <div class="current-round-card">
+        <div class="current-round-header">
+          <div class="current-round-title">CURRENT ROUND</div>
+          <div class="round-status-badge badge-pending" id="round-status-badge">Pending</div>
+        </div>
+        <div class="current-round-body">
+          <div class="round-name-big" id="current-round-name">—</div>
+          <div class="round-meta" id="current-round-meta">Select a round to begin</div>
+
+          <!-- Predetermined input -->
+          <div class="predetermined-section" id="predetermined-section">
+            <div class="predetermined-label">Set Winning Number</div>
+            <div class="predetermined-inputs">
+              <input type="number" class="digit-input" id="d0" min="0" max="9" maxlength="1" placeholder="0" oninput="clampDigit(this)">
+              <input type="number" class="digit-input" id="d1" min="0" max="9" maxlength="1" placeholder="0" oninput="clampDigit(this)">
+              <input type="number" class="digit-input" id="d2" min="0" max="9" maxlength="1" placeholder="0" oninput="clampDigit(this)">
+              <input type="number" class="digit-input" id="d3" min="0" max="9" maxlength="1" placeholder="0" oninput="clampDigit(this)">
+            </div>
+            <div style="font-size:12px;color:var(--muted);margin-top:10px">Enter the 4-digit lot number to reveal as winner</div>
+          </div>
+
+          <button class="spin-btn" id="spin-btn" onclick="triggerSpin()" disabled>
+            🎰 TRIGGER SPIN
+          </button>
+
+          <!-- Winners of this round -->
+          <div class="round-winners" id="round-winners">
+            <div class="round-winners-label">Winners This Round</div>
+            <div id="winners-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- All Rounds -->
+      <div class="rounds-card">
+        <div class="rounds-card-header">
+          <div class="rounds-card-title">ALL ROUNDS</div>
+          <div id="rounds-progress" style="font-family:var(--font-mono);font-size:12px;color:var(--muted)">0/0 complete</div>
+        </div>
+        <div id="rounds-list"></div>
+      </div>
+
+    </div>
+
+    <!-- RIGHT -->
+    <div class="right-col">
+
+      <!-- Event Info -->
+      <div class="event-card">
+        <div class="event-card-logo" id="event-logo">🏢</div>
+        <div class="event-card-event" id="ec-event-name">—</div>
+        <div class="event-card-company" id="ec-company">—</div>
+        <div class="event-meta-row">
+          <div class="event-meta-item">
+            <span class="event-meta-key">Date</span>
+            <span class="event-meta-val" id="ec-date">—</span>
+          </div>
+          <div class="event-meta-item">
+            <span class="event-meta-key">Participants</span>
+            <span class="event-meta-val" id="ec-participants">—</span>
+          </div>
+          <div class="event-meta-item">
+            <span class="event-meta-key">Remaining</span>
+            <span class="event-meta-val" id="ec-remaining">—</span>
+          </div>
+          <div class="event-meta-item">
+            <span class="event-meta-key">Draw Mode</span>
+            <span class="event-meta-val" id="ec-mode">—</span>
+          </div>
+          <div class="event-meta-item">
+            <span class="event-meta-key">Status</span>
+            <span class="event-meta-val" id="ec-status">—</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Display Link -->
+      <div class="link-card">
+        <div class="link-card-title">Display Link (Projector)</div>
+        <div class="link-url" id="display-link" onclick="copyDisplayLink()" title="Click to copy">—</div>
+        <button class="btn-open-display" onclick="openDisplay()">↗ Open Display Page</button>
+      </div>
+
+      <!-- Participants -->
+      <div class="participants-card">
+        <div class="participants-header">
+          <div class="participants-title">PARTICIPANTS</div>
+          <div class="participants-count" id="p-count">0</div>
+        </div>
+        <div class="participants-search">
+          <input type="text" placeholder="Search by name or lot..." oninput="filterParticipants(this.value)">
+        </div>
+        <div class="participants-list" id="participants-list"></div>
+      </div>
+
+      <!-- Close Event -->
+      <div class="close-event-card">
+        <div style="font-size:12px;color:var(--muted);margin-bottom:12px">Close this event to deactivate the display link.</div>
+        <button class="btn-close-event" onclick="confirmClose()">⛔ Close Event</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Confirm dialog -->
+<div class="confirm-overlay" id="confirm-overlay">
+  <div class="confirm-box">
+    <div class="confirm-icon" id="confirm-icon">⚠️</div>
+    <div class="confirm-title" id="confirm-title">Are you sure?</div>
+    <div class="confirm-text" id="confirm-text">This action cannot be undone.</div>
+    <div class="confirm-actions">
+      <button class="btn-confirm-no" onclick="closeConfirm()">Cancel</button>
+      <button class="btn-confirm-yes" id="confirm-yes-btn" onclick="">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+import { getFirestore, collection, getDocs, doc, updateDoc, onSnapshot, query, where } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+
+// ── FIREBASE CONFIG — paste yours here ──
+const firebaseConfig = {
+    apiKey: "AIzaSyAuEsIoghtmxOZimVc2PwOisfgwf3WbaRs",
+    authDomain: "luckydraw-a1718.firebaseapp.com",
+    databaseURL: "https://luckydraw-a1718-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "luckydraw-a1718",
+    storageBucket: "luckydraw-a1718.firebasestorage.app",
+    messagingSenderId: "625325932583",
+    appId: "1:625325932583:web:eadefa7f6b9c39352a4e02",
+    measurementId: "G-MBFPP4RCWN"
+  };
+
+const ADMIN_PASSWORD = "omevents2024";
+const BASE_URL = window.location.origin + "/lucky-draw";
+
+let app, db;
+let eventDoc = null;
+let eventId = null;
+let currentRoundIndex = 0;
+let allParticipants = [];
+let wonLots = new Set();
+let unsubscribe = null;
+
+// Get event slug from URL
+const urlParams = new URLSearchParams(window.location.search);
+const slug = urlParams.get("event");
+
+// Init Firebase
+app = initializeApp(firebaseConfig);
+db = getFirestore(app);
+
+// ── LOAD EVENT ON PAGE OPEN ──
+async function loadEventBySlug() {
+  if (!slug) {
+    document.getElementById("login-event-name").textContent = "No event specified";
+    return;
+  }
+  try {
+    const q = query(collection(db, "events"), where("slug", "==", slug));
+    const snap = await getDocs(q);
+    if (snap.empty) {
+      document.getElementById("login-event-name").textContent = "Event not found";
+      return;
+    }
+    const d = snap.docs[0];
+    eventId = d.id;
+    eventDoc = d.data();
+    document.getElementById("login-event-name").textContent = eventDoc.eventName;
+  } catch(e) {
+    document.getElementById("login-event-name").textContent = "Error loading event";
+  }
+}
+
+loadEventBySlug();
+
+// ── AUTH ──
+window.doLogin = function() {
+  const val = document.getElementById("login-input").value;
+  if (val === ADMIN_PASSWORD) {
+    if (!eventId) { showToast("⚠ Event not found", "error"); return; }
+    document.getElementById("login-screen").style.display = "none";
+    document.getElementById("loading-screen").style.display = "flex";
+    initApp();
+  } else {
+    document.getElementById("login-error").style.display = "block";
+    document.getElementById("login-input").value = "";
+  }
+};
+
+window.doLogout = function() {
+  if (unsubscribe) unsubscribe();
+  document.getElementById("app").style.display = "none";
+  document.getElementById("login-screen").style.display = "flex";
+  document.getElementById("login-input").value = "";
+};
+
+// ── INIT APP ──
+function initApp() {
+  // Subscribe to real-time updates
+  unsubscribe = onSnapshot(doc(db, "events", eventId), (snap) => {
+    if (!snap.exists()) return;
+    eventDoc = snap.data();
+    renderApp();
+    document.getElementById("loading-screen").style.display = "none";
+    document.getElementById("app").style.display = "block";
+  });
+}
+
+// ── RENDER ──
+function renderApp() {
+  const ev = eventDoc;
+
+  // Header
+  document.getElementById("header-event-name").textContent = ev.eventName;
+  document.getElementById("header-company").textContent = ev.company;
+
+  // Event card
+  document.getElementById("ec-event-name").textContent = ev.eventName;
+  document.getElementById("ec-company").textContent = ev.company;
+  document.getElementById("ec-date").textContent = ev.date || "—";
+
+  if (ev.logo) {
+    document.getElementById("event-logo").innerHTML = `<img src="${ev.logo}" alt="logo">`;
+  }
+
+  // Participants
+  allParticipants = ev.participants || [];
+  wonLots = new Set();
+  (ev.rounds || []).forEach(r => (r.wonLots || []).forEach(l => wonLots.add(l)));
+
+  const remaining = allParticipants.filter(p => !wonLots.has(p.lotNo)).length;
+  document.getElementById("ec-participants").textContent = allParticipants.length;
+  document.getElementById("ec-remaining").textContent = remaining;
+  document.getElementById("p-count").textContent = `${allParticipants.length} total`;
+
+  // Mode
+  const modeEl = document.getElementById("ec-mode");
+  if (ev.mode === "random") {
+    modeEl.innerHTML = `<span class="mode-pill mode-random">Random</span>`;
+  } else {
+    modeEl.innerHTML = `<span class="mode-pill mode-predetermined">Pre-set</span>`;
+  }
+
+  // Status
+  document.getElementById("ec-status").textContent = ev.status === "active" ? "🟢 Active" : "🔴 Closed";
+
+  // Display link
+  const dLink = `${BASE_URL}/display/?event=${ev.slug}`;
+  document.getElementById("display-link").textContent = dLink;
+
+  // Render participants list
+  renderParticipants(allParticipants);
+
+  // Rounds
+  renderRounds(ev);
+
+  // Current round
+  currentRoundIndex = ev.currentRound || 0;
+  const rounds = ev.rounds || [];
+
+  if (rounds.length === 0 || currentRoundIndex >= rounds.length) {
+    document.getElementById("current-round-name").textContent = "All Done!";
+    document.getElementById("current-round-meta").textContent = "All rounds completed";
+    document.getElementById("spin-btn").disabled = true;
+    document.getElementById("spin-btn").textContent = "🎉 EVENT COMPLETE";
+    return;
+  }
+
+  if (ev.status === "closed") {
+    document.getElementById("spin-btn").disabled = true;
+    document.getElementById("spin-btn").textContent = "⛔ EVENT CLOSED";
+    return;
+  }
+
+  const round = rounds[currentRoundIndex];
+  document.getElementById("current-round-name").textContent = round.name;
+  document.getElementById("current-round-meta").textContent = `${round.winners} winner${round.winners > 1 ? "s" : ""} • Round ${currentRoundIndex + 1} of ${rounds.length}`;
+
+  // Predetermined section
+  const preSection = document.getElementById("predetermined-section");
+  if (ev.mode === "predetermined") {
+    preSection.classList.add("show");
+  } else {
+    preSection.classList.remove("show");
+  }
+
+  // Status badge
+  const badge = document.getElementById("round-status-badge");
+  const spinStatus = ev.spinStatus || "idle";
+  if (spinStatus === "spinning") {
+    badge.textContent = "Spinning...";
+    badge.className = "round-status-badge badge-spinning";
+    document.getElementById("spin-btn").disabled = true;
+  } else if (round.wonLots && round.wonLots.length >= round.winners) {
+    badge.textContent = "Round Done";
+    badge.className = "round-status-badge badge-done";
+    document.getElementById("spin-btn").textContent = "▶ NEXT ROUND";
+    document.getElementById("spin-btn").disabled = false;
+    document.getElementById("spin-btn").onclick = nextRound;
+  } else {
+    badge.textContent = "Ready";
+    badge.className = "round-status-badge badge-pending";
+    document.getElementById("spin-btn").textContent = "🎰 TRIGGER SPIN";
+    document.getElementById("spin-btn").disabled = false;
+    document.getElementById("spin-btn").onclick = triggerSpin;
+  }
+
+  // Winners of current round
+  const wl = round.wonLots || [];
+  if (wl.length > 0) {
+    const winnersDiv = document.getElementById("round-winners");
+    const winnersList = document.getElementById("winners-list");
+    winnersDiv.classList.add("show");
+    winnersList.innerHTML = wl.map(lot => {
+      const p = allParticipants.find(x => x.lotNo === lot);
+      return `
+        <div class="winner-chip">
+          <div class="winner-chip-lot">${lot}</div>
+          <div class="winner-chip-info">
+            <strong>${p ? p.name : "Unknown"}</strong>
+            <span>${[p?.designation, p?.department].filter(Boolean).join(" · ") || "—"}</span>
+          </div>
+        </div>
+      `;
+    }).join("");
+  } else {
+    document.getElementById("round-winners").classList.remove("show");
+  }
+}
+
+function renderRounds(ev) {
+  const rounds = ev.rounds || [];
+  const cur = ev.currentRound || 0;
+  const done = rounds.filter(r => r.wonLots && r.wonLots.length >= r.winners).length;
+  document.getElementById("rounds-progress").textContent = `${done}/${rounds.length} complete`;
+
+  document.getElementById("rounds-list").innerHTML = rounds.map((r, i) => {
+    const isDone = r.wonLots && r.wonLots.length >= r.winners;
+    const isActive = i === cur && !isDone;
+    const numClass = isDone ? "round-num-done" : isActive ? "round-num-active" : "round-num-pending";
+    const numContent = isDone ? "✓" : i + 1;
+    return `
+      <div class="round-item ${isActive ? 'active-round' : ''}">
+        <div class="round-item-left">
+          <div class="round-number ${numClass}">${numContent}</div>
+          <div>
+            <div class="round-item-name">${r.name}</div>
+            <div class="round-item-meta">${r.winners} winner${r.winners > 1 ? 's' : ''}</div>
+          </div>
+        </div>
+        <div class="round-item-right">
+          ${isDone
+            ? `<div class="round-item-won">✓ ${r.wonLots.join(', ')}</div>`
+            : isActive
+              ? `<div style="font-size:12px;color:var(--gold);font-family:var(--font-mono)">Active</div>`
+              : `<div class="round-item-pending-txt">Pending</div>`
+          }
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function renderParticipants(list) {
+  document.getElementById("participants-list").innerHTML = list.map(p => `
+    <div class="participant-row ${wonLots.has(p.lotNo) ? 'won' : ''}">
+      <div class="p-lot">${p.lotNo}</div>
+      <div class="p-name">${p.name}</div>
+      <div class="p-dept">${p.department || ''}</div>
+    </div>
+  `).join("");
+}
+
+window.filterParticipants = function(val) {
+  const filtered = allParticipants.filter(p =>
+    p.name.toLowerCase().includes(val.toLowerCase()) ||
+    p.lotNo.includes(val)
+  );
+  renderParticipants(filtered);
+};
+
+// ── TRIGGER SPIN ──
+window.triggerSpin = async function() {
+  const ev = eventDoc;
+  const rounds = ev.rounds || [];
+  const round = rounds[currentRoundIndex];
+  const available = allParticipants.filter(p => !wonLots.has(p.lotNo));
+
+  if (available.length === 0) {
+    showToast("⚠ No participants remaining!", "error");
+    return;
+  }
+
+  let winningLot = "";
+
+  if (ev.mode === "predetermined") {
+    const d0 = document.getElementById("d0").value;
+    const d1 = document.getElementById("d1").value;
+    const d2 = document.getElementById("d2").value;
+    const d3 = document.getElementById("d3").value;
+    winningLot = `${d0}${d1}${d2}${d3}`;
+    if (winningLot.length !== 4 || winningLot.includes("")) {
+      showToast("⚠ Enter all 4 digits", "error");
+      return;
+    }
+    const exists = available.find(p => p.lotNo === winningLot);
+    if (!exists) {
+      showToast(`⚠ Lot ${winningLot} not found or already won`, "error");
+      return;
+    }
+  } else {
+    // Random pick from available
+    const pick = available[Math.floor(Math.random() * available.length)];
+    winningLot = pick.lotNo;
+  }
+
+  // Pad to 4 digits
+  winningLot = winningLot.padStart(4, "0");
+
+  // Update Firebase — trigger spin on display
+  try {
+    await updateDoc(doc(db, "events", eventId), {
+      spinStatus: "spinning",
+      currentWinningLot: winningLot,
+      spinTrigger: Date.now()
+    });
+    showToast("🎰 Spin triggered!", "success");
+  } catch(e) {
+    showToast("✗ Error: " + e.message, "error");
+  }
+};
+
+// ── NEXT ROUND ──
+window.nextRound = async function() {
+  const rounds = eventDoc.rounds || [];
+  const nextIndex = currentRoundIndex + 1;
+
+  if (nextIndex >= rounds.length) {
+    showToast("🎉 All rounds complete!", "success");
+    return;
+  }
+
+  try {
+    await updateDoc(doc(db, "events", eventId), {
+      currentRound: nextIndex,
+      spinStatus: "idle",
+      currentWinningLot: null
+    });
+    document.getElementById("d0").value = "";
+    document.getElementById("d1").value = "";
+    document.getElementById("d2").value = "";
+    document.getElementById("d3").value = "";
+    showToast(`▶ Round ${nextIndex + 1} ready`, "success");
+  } catch(e) {
+    showToast("✗ Error: " + e.message, "error");
+  }
+};
+
+// ── CLOSE EVENT ──
+window.confirmClose = function() {
+  showConfirm(
+    "⛔",
+    "Close Event?",
+    "The display link will stop working. This cannot be undone.",
+    async () => {
+      await updateDoc(doc(db, "events", eventId), { status: "closed" });
+      showToast("✓ Event closed", "success");
+      closeConfirm();
+    }
+  );
+};
+
+// ── DISPLAY LINK ──
+window.copyDisplayLink = function() {
+  const link = document.getElementById("display-link").textContent;
+  navigator.clipboard.writeText(link);
+  showToast("✓ Link copied!", "success");
+};
+
+window.openDisplay = function() {
+  const link = document.getElementById("display-link").textContent;
+  window.open(link, "_blank");
+};
+
+// ── DIGIT INPUT ──
+window.clampDigit = function(input) {
+  let val = input.value.replace(/[^0-9]/g, "");
+  if (val.length > 1) val = val.slice(-1);
+  input.value = val;
+  // Auto-advance to next input
+  const ids = ["d0","d1","d2","d3"];
+  const idx = ids.indexOf(input.id);
+  if (val && idx < 3) document.getElementById(ids[idx+1]).focus();
+};
+
+// ── CONFIRM DIALOG ──
+function showConfirm(icon, title, text, onYes) {
+  document.getElementById("confirm-icon").textContent = icon;
+  document.getElementById("confirm-title").textContent = title;
+  document.getElementById("confirm-text").textContent = text;
+  document.getElementById("confirm-yes-btn").onclick = onYes;
+  document.getElementById("confirm-overlay").classList.add("show");
+}
+
+window.closeConfirm = function() {
+  document.getElementById("confirm-overlay").classList.remove("show");
+};
+
+// ── TOAST ──
+function showToast(msg, type = "success") {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.className = `toast ${type} show`;
+  setTimeout(() => t.classList.remove("show"), 3000);
+}
+
+window.showToast = showToast;
+</script>
+</body>
+</html>
