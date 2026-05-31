@@ -378,7 +378,7 @@ async function startSpin(winningLot,data){
     document.getElementById(`reel-${i}`).classList.remove("landed");
   }
   playSpin();
-  const BASE=3500, DELAY=1500;
+  const BASE=60000, DELAY=9000;
   for(let r=0;r<4;r++){
     startReelSpin(r);
     setTimeout(()=>{ stopReel(r,digits[r]); }, BASE+r*DELAY);
